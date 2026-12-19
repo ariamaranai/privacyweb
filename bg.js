@@ -1,26 +1,25 @@
 {
   let { action, privacy, runtime } = chrome;
   let { websites } = privacy;
-  let f = () => websites.referrersEnabled.get({}, v =>
-    action.setIcon({ path: v.value ? "off.png" : "on.png" })
-  );
-  runtime.onEnabled.addListener(f);
-  runtime.onStartup.addListener(f);
-  runtime.onInstalled.addListener(() => {
-    let i = 8;
-    while (
-      websites[[
-        "adMeasurementEnabled",
-        "doNotTrackEnabled",
-        "fledgeEnabled",
-        "hyperlinkAuditingEnabled",
-        "relatedWebsiteSetsEnabled",
-        "topicsEnabled",
-        "referrersEnabled",
-        "thirdPartyCookiesAllowed"
-      ][--i]]?.set({ value: !1 }),
-      i
-    );
+  runtime.onExtensionLoaded.addListener(e => {
+    if (e.reason === "install") {
+      let i = 7;
+      while (
+        websites[[
+          "adMeasurementEnabled",
+          "doNotTrackEnabled",
+          "fledgeEnabled",
+          "hyperlinkAuditingEnabled",
+          "topicsEnabled",
+          "referrersEnabled",
+          "thirdPartyCookiesAllowed"
+        ][--i]].set({ value: !1 }),
+        i
+      );
+    } else
+      websites.referrersEnabled.get({}, v =>
+        action.setIcon({ path: v.value ? "off.png" : "on.png" })
+      );
   });
   action.onClicked.addListener(() =>
     websites.referrersEnabled.get({}, ({ value }) => (
