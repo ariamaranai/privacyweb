@@ -1,7 +1,11 @@
 {
   let { action, privacy, runtime } = chrome;
   let { websites } = privacy;
-  let isCalled;
+  let f = () => websites.referrersEnabled.get({}, v =>
+    action.setIcon({ path: v.value ? "off.png" : "on.png" })
+  );
+  runtime.onEnabled.addListener(f);
+  runtime.onStartup.addListener(f);
   runtime.onInstalled.addListener(() => {
     let i = 8;
     while (
@@ -25,13 +29,4 @@
       websites.thirdPartyCookiesAllowed.set(value)
     ))
   );
-  runtime.onStartup.addListener(() => (
-    isCalled ??= (
-      websites.referrersEnabled.get({}, v =>
-        action.setIcon({ path: v.value ? "off.png" : "on.png" })
-      ),
-      0
-    )
-  ));
-  runtime.onStartup.dispatch();
 }
