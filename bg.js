@@ -1,6 +1,16 @@
 {
   let { action, privacy, runtime } = chrome;
   let { websites } = privacy;
+  let { referrersEnabled } = websites;
+  referrersEnabled.onChange.addListener(v =>
+    action.setIcon({ path: v.value ? "off.png" : "on.png" })
+  );
+  action.onClicked.addListener(() =>
+    referrersEnabled.get({}, ({ value }) => (
+      referrersEnabled.set(value = { value: !value }),
+      websites.thirdPartyCookiesAllowed.set(value)
+    ))
+  );
   runtime.onExtensionLoaded.addListener(e => {
     if (e.reason === "install") {
       let i = 7;
@@ -17,15 +27,8 @@
         i
       );
     } else
-      websites.referrersEnabled.get({}, v =>
+      referrersEnabled.get({}, v =>
         action.setIcon({ path: v.value ? "off.png" : "on.png" })
       );
   });
-  action.onClicked.addListener(() =>
-    websites.referrersEnabled.get({}, ({ value }) => (
-      action.setIcon({ path: value ? "on.png" : "off.png" }),
-      websites.referrersEnabled.set(value = { value: !value }),
-      websites.thirdPartyCookiesAllowed.set(value)
-    ))
-  );
 }
